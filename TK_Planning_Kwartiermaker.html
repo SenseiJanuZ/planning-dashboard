@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Techkwadraat ZHZ — Planning Kwartiermaker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e0dfd7;
+    --text: #1a1a18;
+    --muted: #7a7970;
+    --accent: #1d4f3a;
+    --accent2: #2d7a58;
+    --accent-light: #e8f5ee;
+    --amber: #a06020;
+    --amber-light: #fdf3e3;
+    --blue: #1a3a6b;
+    --blue-light: #eaf0fc;
+    --red: #8b2020;
+    --red-light: #fdeaea;
+    --done-bg: #f0f9f4;
+    --done-text: #1d6b45;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--accent);
+    color: white;
+    padding: 2.5rem 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 40px solid rgba(255,255,255,0.06);
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    right: 80px; bottom: -60px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 30px solid rgba(255,255,255,0.04);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 0.5rem;
+  }
+  header h1 {
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 600;
+    color: white;
+    line-height: 1.2;
+  }
+  header p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 0.4rem;
+  }
+  .progress-summary {
+    background: rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    min-width: 160px;
+    text-align: right;
+  }
+  .progress-summary .big { font-size: 2rem; font-weight: 600; color: white; line-height: 1; }
+  .progress-summary .small { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+  .progress-bar-wrap { margin-top: 1.5rem; }
+  .progress-bar-bg { height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; }
+  .progress-bar-fill { height: 4px; background: rgba(255,255,255,0.7); border-radius: 2px; transition: width 0.4s ease; }
+  .progress-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 6px; font-family: 'DM Mono', monospace; }
+
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.75rem; background: var(--surface); border-radius: var(--radius); padding: 4px; border: 0.5px solid var(--border); width: fit-content; }
+  .tab { padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; background: transparent; color: var(--muted); transition: all .15s; font-family: inherit; }
+  .tab.active { background: var(--accent); color: white; }
+  .tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .section { display: none; }
+  .section.visible { display: block; }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-bar label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .filter-select {
+    font-family: inherit;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 0.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .filter-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .phase { margin-bottom: 1.75rem; }
+  .phase-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .phase-tag { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.08em; font-weight: 500; padding: 4px 10px; border-radius: 20px; }
+  .p1 { background: var(--blue-light); color: var(--blue); }
+  .p2 { background: var(--accent-light); color: var(--accent); }
+  .p3 { background: var(--amber-light); color: var(--amber); }
+  .p4 { background: var(--red-light); color: var(--red); }
+  .phase-title { font-size: 15px; font-weight: 600; color: var(--text); }
+
+  .tasks { display: flex; flex-direction: column; gap: 5px; }
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .task:hover { border-color: #c0bfb5; background: #fafaf7; }
+  .task:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .task.done { background: var(--done-bg); border-color: #b8e8cc; }
+  .task.done .task-label { color: var(--done-text); text-decoration: line-through; text-decoration-color: #8fd4aa; }
+  .task.done .task-meta { color: #6db88a; }
+  .task.hidden { display: none; }
+
+  .check {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+    background: white;
+  }
+  .task.done .check { background: var(--accent2); border-color: var(--accent2); }
+  .check-icon { display: none; width: 10px; height: 8px; }
+  .check-icon path { stroke: white; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .task.done .check-icon { display: block; }
+
+  .task-body { flex: 1; }
+  .task-label { font-size: 13.5px; color: var(--text); line-height: 1.45; transition: all .15s; }
+  .task-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .kp { font-family: 'DM Mono', monospace; font-size: 10px; padding: 1px 6px; border-radius: 3px; background: var(--surface2); color: var(--muted); border: 0.5px solid var(--border); }
+
+  .goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-bottom: 2rem; }
+  .goal-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .goal-card:hover { border-color: #b0b0a5; }
+  .goal-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .goal-card.done { background: var(--done-bg); border-color: #b8e8cc; }
+  .goal-num { font-size: 2rem; font-weight: 600; color: var(--text); line-height: 1; font-family: 'DM Mono', monospace; transition: color .15s; }
+  .goal-card.done .goal-num { color: var(--done-text); }
+  .goal-label { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .goal-card.done .goal-label { color: #6db88a; }
+  .goal-dl { font-size: 10px; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--border); font-family: 'DM Mono', monospace; }
+  .goal-card.done .goal-dl { color: #9dd4b2; border-top-color: #c8f0d8; }
+  .done-badge {
+    display: none;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--done-text);
+    background: #c8f0d8;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-top: 6px;
+  }
+  .goal-card.done .done-badge { display: inline-block; }
+  .goal-card.hidden { display: none; }
+
+  .section-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding: 10px 14px;
+    background: var(--blue-light);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--blue);
+    color: var(--blue);
+    line-height: 1.5;
+  }
+
+  .sync-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding: 8px 12px;
+    background: var(--accent-light);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--accent2);
+    color: var(--accent);
+    line-height: 1.5;
+  }
+
+  .kompas-section { margin-bottom: 1.5rem; }
+  .kompas-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .kompas-bar-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .kompas-label { font-size: 12px; color: var(--muted); width: 200px; flex-shrink: 0; }
+  .kbar-bg { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .kbar-fill { height: 100%; background: var(--accent2); border-radius: 3px; transition: width .4s; }
+  .kbar-pct { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--muted); width: 32px; text-align: right; }
+
+  .tip-box {
+    background: var(--amber-light);
+    border: 0.5px solid #e8c070;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--amber);
+    line-height: 1.55;
+    margin-top: 1.5rem;
+  }
+  .tip-box strong { font-weight: 600; }
+
+  .bottom-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 0.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    transition: all .15s;
+  }
+  .action-btn:hover { background: var(--surface2); color: var(--text); }
+  .action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .last-saved {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* Hidden file input for import */
+  #import-input { display: none; }
+
+  @media print {
+    header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .tabs, .filter-bar, .bottom-bar { display: none; }
+    .section { display: block !important; }
+    .task { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="header-badge">Techkwadraat Zuid-Holland Zuid · 2025–2028</div>
+      <h1>Planning Kwartiermaker</h1>
+      <p>Klik op een taak of doelstelling om deze als behaald te markeren</p>
+    </div>
+    <div class="progress-summary">
+      <div class="big" id="pct-header">0%</div>
+      <div class="small">totale voortgang</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="main-bar" style="width:0%"></div></div>
+    <div class="progress-label" id="progress-label-text">0 van 0 items afgevinkt</div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-fasering" data-tab="fasering">Fasering</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="tab-doelen" data-tab="doelen">Doelstellingen</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="tab-acties" data-tab="acties">Direct starten</button>
+  </div>
+
+  <!-- FASERING -->
+  <div class="section visible" id="tab-fasering" role="tabpanel">
+    <div class="filter-bar">
+      <label for="filter-fase">Fase:</label>
+      <select class="filter-select" id="filter-fase">
+        <option value="alle">Alle fasen</option>
+        <option value="p1">Q3–Q4 2025 · Opstart</option>
+        <option value="p2">Q1–Q2 2026 · Opbouw</option>
+        <option value="p3">Q3 2026–Q2 2027 · Verdieping</option>
+        <option value="p4">Q3 2027–Q2 2028 · Borging</option>
+      </select>
+      <label for="filter-kp">Kompaspunt:</label>
+      <select class="filter-select" id="filter-kp">
+        <option value="alle">Alle kompaspunten</option>
+        <option value="A">A — Regionale samenwerking</option>
+        <option value="B">B — Beroepsontwikkeling</option>
+        <option value="C">C — Onderwijsontwikkeling</option>
+        <option value="D">D — Beeldvorming & imago</option>
+        <option value="E">E — Lerend vermogen</option>
+      </select>
+      <label for="filter-status">Status:</label>
+      <select class="filter-select" id="filter-status">
+        <option value="alle">Alle</option>
+        <option value="open">Open</option>
+        <option value="done">Afgerond</option>
+      </select>
+    </div>
+
+    <div class="phase" data-phase="p1">
+      <div class="phase-header">
+        <span class="phase-tag p1">Q3–Q4 2025</span>
+        <span class="phase-title">Opstart</span>
+      </div>
+      <div class="tasks">
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t1" data-kp="B">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Inventariseer potentiële voorlopers in alle drie subregio's</div>
+            <div class="task-meta">Doelstelling 3 <span class="kp">B</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t2" data-kp="B">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Stel voorlopersgroep samen (min. 10 leden) en maak samenwerkingsafspraken</div>
+            <div class="task-meta">Deadline: Q4 2025 <span class="kp">B</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t3" data-kp="A">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Maak plan van aanpak voor bedrijfssamenwerking (min. 10 structureel)</div>
+            <div class="task-meta">Deadline: Q4 2025 <span class="kp">A</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t4" data-kp="C">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Inventariseer bestaande leskisten in de regio</div>
+            <div class="task-meta">Deadline: Q4 2025 <span class="kp">C</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t5" data-kp="B,C">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Breng bestaande LOB-programma's per VO-school in kaart via decanen</div>
+            <div class="task-meta">Deadline: Q4 2025 <span class="kp">B</span> <span class="kp">C</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t6" data-kp="A">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Stel per school een TK-contactpersoon aan en registreer gegevens</div>
+            <div class="task-meta">Organisatiestructuur <span class="kp">A</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" data-phase="p2">
+      <div class="phase-header">
+        <span class="phase-tag p2">Q1–Q2 2026</span>
+        <span class="phase-title">Opbouw</span>
+      </div>
+      <div class="tasks">
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t7" data-kp="A">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Organiseer eerste inhoudelijke bijeenkomst op TK-niveau</div>
+            <div class="task-meta">Doelstelling 1 — deadline Q2 2026 <span class="kp">A</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t8" data-kp="A">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Realiseer 2 structurele bedrijfssamenwerkingen</div>
+            <div class="task-meta">Doelstelling 2 — deadline Q2 2026 <span class="kp">A</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t9" data-kp="D">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Start mediastrategie voor leerlingen én ouders (plan gereed Q1 2026)</div>
+            <div class="task-meta">Doelstelling 10 & 11 <span class="kp">D</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t10" data-kp="E">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Form expertgroep vanuit bestaande besturen (Q1 2026)</div>
+            <div class="task-meta">Doelstelling 12 <span class="kp">E</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t11" data-kp="C">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Minimaal 5 leskisten gereed en uitleen-systematiek operationeel</div>
+            <div class="task-meta">Doelstelling 8 <span class="kp">C</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t12" data-kp="C">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">40% van PO-leerlingen heeft toegang tot structureel aanbod</div>
+            <div class="task-meta">Doelstelling 7 — tussenmijlpaal <span class="kp">C</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t13" data-kp="B">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Voorlopersgroep legt contact met alle scholen; behoeftes in kaart</div>
+            <div class="task-meta">Doelstelling 4 — deadline Q2 2026 <span class="kp">B</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" data-phase="p3">
+      <div class="phase-header">
+        <span class="phase-tag p3">Q3 2026 – Q2 2027</span>
+        <span class="phase-title">Verdieping</span>
+      </div>
+      <div class="tasks">
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t14" data-kp="C">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Overzicht doorgaande lijn PO–VO per domein beschreven</div>
+            <div class="task-meta">Doelstelling 6 <span class="kp">C</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t15" data-kp="B">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Voorlopersgroep actief op minimaal 50% van de scholen</div>
+            <div class="task-meta">Doelstelling 4 — tussenmijlpaal Q1 2027 <span class="kp">B</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t16" data-kp="B">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">60% van scholen heeft minimaal 1 sessie ontvangen</div>
+            <div class="task-meta">Doelstelling 5 — tussenmijlpaal <span class="kp">B</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t17" data-kp="A,E">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">4 bedrijfssamenwerkingen gerealiseerd; 2 onderzoeksvragen expertgroep afgerond</div>
+            <div class="task-meta">Doelstelling 2 & 12 <span class="kp">A</span> <span class="kp">E</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t18" data-kp="C">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">60% van PO-leerlingen heeft toegang tot structureel aanbod</div>
+            <div class="task-meta">Doelstelling 7 — tussenmijlpaal <span class="kp">C</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t19" data-kp="A">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Bijeenkomsten besturen: duurzame voortzetting na 2028 bespreken (Q1/Q2 2027)</div>
+            <div class="task-meta">Continuïteit stap 1 <span class="kp">A</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" data-phase="p4">
+      <div class="phase-header">
+        <span class="phase-tag p4">Q3 2027 – Q2 2028</span>
+        <span class="phase-title">Borging</span>
+      </div>
+      <div class="tasks">
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t20" data-kp="B">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Voorlopersgroep actief op minimaal 80% van de scholen</div>
+            <div class="task-meta">Doelstelling 4 — einddoel Q3 2027 <span class="kp">B</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t21" data-kp="B">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">50% van scholen heeft minimaal 3 sessies gehad</div>
+            <div class="task-meta">Doelstelling 5 — einddoel Q2 2028 <span class="kp">B</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t22" data-kp="C">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">75% PO-leerlingen en 60% VO-leerlingen bereikt met aanbod</div>
+            <div class="task-meta">Doelstelling 7 & 9 <span class="kp">C</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t23" data-kp="A,C">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Minimaal 10 leskisten beschikbaar; minimaal 10 bedrijfssamenwerkingen actief</div>
+            <div class="task-meta">Doelstelling 2 & 8 <span class="kp">A</span> <span class="kp">C</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t24" data-kp="A">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Ambities en samenwerkingen vastgelegd in schoolplannen voor na 2028 (Q3/Q4 2027)</div>
+            <div class="task-meta">Continuïteit stap 2 <span class="kp">A</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t25" data-kp="A">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Minimaal 6 inhoudelijke TK-bijeenkomsten totaal gerealiseerd</div>
+            <div class="task-meta">Doelstelling 1 — einddoel Q2 2028 <span class="kp">A</span></div>
+          </div>
+        </div>
+        <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="t26" data-kp="A">
+          <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+          <div class="task-body">
+            <div class="task-label">Uitvoeringsplan post-2028 klaar (Q1/Q2 2028)</div>
+            <div class="task-meta">Continuïteit stap 3 <span class="kp">A</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOELSTELLINGEN -->
+  <div class="section" id="tab-doelen" role="tabpanel">
+    <div class="section-note">Klik op een kaart om een doelstelling als behaald te markeren. Voortgang per kompaspunt wordt automatisch bijgehouden.</div>
+    <div class="sync-note">Doelstellingen en gerelateerde taken in de fasering worden automatisch gesynchroniseerd.</div>
+
+    <div class="filter-bar">
+      <label for="filter-kp-doelen">Kompaspunt:</label>
+      <select class="filter-select" id="filter-kp-doelen">
+        <option value="alle">Alle kompaspunten</option>
+        <option value="A">A — Regionale samenwerking</option>
+        <option value="B">B — Beroepsontwikkeling</option>
+        <option value="C">C — Onderwijsontwikkeling</option>
+        <option value="D">D — Beeldvorming & imago</option>
+        <option value="E">E — Lerend vermogen</option>
+      </select>
+    </div>
+
+    <div class="goal-grid">
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g1" data-kp="A" data-sync-tasks="t25">
+        <div class="goal-num">6</div>
+        <div class="goal-label">Inhoudelijke bijeenkomsten op TK-niveau</div>
+        <div class="goal-dl">Deadline: Q2 2028 · Kp. A</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g2" data-kp="A" data-sync-tasks="t23">
+        <div class="goal-num">10</div>
+        <div class="goal-label">Structurele bedrijfssamenwerkingen</div>
+        <div class="goal-dl">Deadline: Q1 2028 · Kp. A</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g3" data-kp="B" data-sync-tasks="t2">
+        <div class="goal-num">10</div>
+        <div class="goal-label">Leden in de voorlopersgroep</div>
+        <div class="goal-dl">Deadline: Q2 2026 · Kp. B</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g4" data-kp="B" data-sync-tasks="t20">
+        <div class="goal-num">80%</div>
+        <div class="goal-label">Van scholen actief bereikt door voorlopers</div>
+        <div class="goal-dl">Deadline: Q3 2027 · Kp. B</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g5" data-kp="B" data-sync-tasks="t21">
+        <div class="goal-num">50%</div>
+        <div class="goal-label">Van scholen — min. 3 sessies gehad</div>
+        <div class="goal-dl">Deadline: Q2 2028 · Kp. B</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g6" data-kp="C" data-sync-tasks="t14">
+        <div class="goal-num">1</div>
+        <div class="goal-label">Doorgaande lijn PO–VO per domein beschreven</div>
+        <div class="goal-dl">Deadline: Q2 2027 · Kp. C</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g7" data-kp="C" data-sync-tasks="t22">
+        <div class="goal-num">75%</div>
+        <div class="goal-label">Van PO-leerlingen bereikt met structureel aanbod</div>
+        <div class="goal-dl">Deadline: Q2 2028 · Kp. C</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g8" data-kp="C" data-sync-tasks="t23">
+        <div class="goal-num">10</div>
+        <div class="goal-label">Leskisten ontwikkeld en uitleen-klaar</div>
+        <div class="goal-dl">Deadline: Q2 2028 · Kp. C</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g9" data-kp="C" data-sync-tasks="t22">
+        <div class="goal-num">60%</div>
+        <div class="goal-label">Van VO-leerlingen neemt deel aan activiteiten</div>
+        <div class="goal-dl">Deadline: Q2 2028 · Kp. C</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g10" data-kp="D" data-sync-tasks="t9">
+        <div class="goal-num">4×</div>
+        <div class="goal-label">Per jaar media-aanbod voor leerlingen PO & VO</div>
+        <div class="goal-dl">Deadline: 2027–2028 · Kp. D</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g11" data-kp="D" data-sync-tasks="t9">
+        <div class="goal-num">2×</div>
+        <div class="goal-label">Per jaar ouderinformatie over technische sector</div>
+        <div class="goal-dl">Deadline: Q2 2028 · Kp. D</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+      <div class="goal-card" role="checkbox" aria-checked="false" tabindex="0" data-id="g12" data-kp="E" data-sync-tasks="t17">
+        <div class="goal-num">4</div>
+        <div class="goal-label">Wetenschappelijke onderzoeksvragen expertgroep</div>
+        <div class="goal-dl">Deadline: Q2 2028 · Kp. E</div>
+        <div class="done-badge">Behaald</div>
+      </div>
+    </div>
+
+    <div class="kompas-section">
+      <div class="kompas-title">Voortgang per kompaspunt</div>
+      <div class="kompas-bar-wrap"><div class="kompas-label">A — Regionale samenwerking</div><div class="kbar-bg"><div class="kbar-fill" id="kbar-A" style="width:0%"></div></div><div class="kbar-pct" id="kpct-A">0%</div></div>
+      <div class="kompas-bar-wrap"><div class="kompas-label">B — Beroepsontwikkeling</div><div class="kbar-bg"><div class="kbar-fill" id="kbar-B" style="width:0%"></div></div><div class="kbar-pct" id="kpct-B">0%</div></div>
+      <div class="kompas-bar-wrap"><div class="kompas-label">C — Onderwijsontwikkeling</div><div class="kbar-bg"><div class="kbar-fill" id="kbar-C" style="width:0%"></div></div><div class="kbar-pct" id="kpct-C">0%</div></div>
+      <div class="kompas-bar-wrap"><div class="kompas-label">D — Beeldvorming & imago</div><div class="kbar-bg"><div class="kbar-fill" id="kbar-D" style="width:0%"></div></div><div class="kbar-pct" id="kpct-D">0%</div></div>
+      <div class="kompas-bar-wrap"><div class="kompas-label">E — Lerend vermogen</div><div class="kbar-bg"><div class="kbar-fill" id="kbar-E" style="width:0%"></div></div><div class="kbar-pct" id="kpct-E">0%</div></div>
+    </div>
+  </div>
+
+  <!-- DIRECT STARTEN -->
+  <div class="section" id="tab-acties" role="tabpanel">
+    <div class="tasks">
+      <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="a1">
+        <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+        <div class="task-body">
+          <div class="task-label">Overleg plannen met kerngroep over tijdpad en taakverdeling</div>
+          <div class="task-meta">Eerste stap als kwartiermaker</div>
+        </div>
+      </div>
+      <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="a2">
+        <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+        <div class="task-body">
+          <div class="task-label">Namen ophalen van potentiële voorlopers bij alle drie subregio's</div>
+          <div class="task-meta">Basis voor doelstelling 3</div>
+        </div>
+      </div>
+      <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="a3">
+        <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+        <div class="task-body">
+          <div class="task-label">Techkwadraat-dag benoemen — vaste dag in de week voor faciliteringstijd</div>
+          <div class="task-meta">Verhoogt efficiency overleg en uitvoering</div>
+        </div>
+      </div>
+      <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="a4">
+        <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+        <div class="task-body">
+          <div class="task-label">Per school een TK-contactpersoon aanwijzen en gegevens registreren</div>
+          <div class="task-meta">Communicatiebasis voor alle scholen</div>
+        </div>
+      </div>
+      <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="a5">
+        <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+        <div class="task-body">
+          <div class="task-label">Overzicht bestaande leskisten en activiteiten per subregio opstellen</div>
+          <div class="task-meta">Voorkomt dubbel werk; basis voor doorgaande lijn</div>
+        </div>
+      </div>
+      <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="a6">
+        <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+        <div class="task-body">
+          <div class="task-label">Eerste techmoment inplannen en thema bepalen met voorlopersgroep</div>
+          <div class="task-meta">Zichtbaarheid en samenwerking direct op gang brengen</div>
+        </div>
+      </div>
+      <div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="a7">
+        <div class="check"><svg class="check-icon" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6"/></svg></div>
+        <div class="task-body">
+          <div class="task-label">Afstemming zoeken met STO-regio's over overlap en aanvulling</div>
+          <div class="task-meta">Paragraaf 5.2 — geen dubbele bekostiging</div>
+        </div>
+      </div>
+    </div>
+    <div class="tip-box"><strong>Let op:</strong> De kwartiermakersfase is gestart. Zorg dat de voorlopersgroep wordt ingepland in het taakbeleid van scholen. Signaleer de urgentie actief naar de kerngroep en penvoerder.</div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="action-btn" id="btn-reset" aria-label="Alle vinkjes verwijderen">↺ Resetten</button>
+    <button class="action-btn" id="btn-export" aria-label="Voortgang exporteren als JSON">⬇ Exporteren</button>
+    <button class="action-btn" id="btn-import" aria-label="Voortgang importeren uit JSON">⬆ Importeren</button>
+    <input type="file" id="import-input" accept=".json">
+    <span class="last-saved" id="last-saved"></span>
+  </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'tk_planning_v2';
+  let state = {};
+  let syncing = false;
+
+  // Mapping: goal id -> related task ids (bidirectional sync)
+  const goalTaskMap = {};
+  const taskGoalMap = {};
+
+  function buildSyncMaps() {
+    document.querySelectorAll('.goal-card[data-sync-tasks]').forEach(card => {
+      const goalId = card.dataset.id;
+      const taskIds = card.dataset.syncTasks.split(',').map(s => s.trim()).filter(Boolean);
+      goalTaskMap[goalId] = taskIds;
+      taskIds.forEach(tid => {
+        if (!taskGoalMap[tid]) taskGoalMap[tid] = [];
+        taskGoalMap[tid].push(goalId);
+      });
+    });
+  }
+
+  // Kompas mapping based on goal data-kp attributes
+  const kompasMap = { A: [], B: [], C: [], D: [], E: [] };
+
+  function buildKompasMaps() {
+    document.querySelectorAll('.goal-card[data-kp]').forEach(card => {
+      const kp = card.dataset.kp;
+      if (kompasMap[kp]) kompasMap[kp].push(card.dataset.id);
+    });
+  }
+
+  function loadState() {
+    try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { state = {}; }
+    document.querySelectorAll('.task[data-id]').forEach(el => {
+      if (state[el.dataset.id]) {
+        el.classList.add('done');
+        el.setAttribute('aria-checked', 'true');
+      }
+    });
+    document.querySelectorAll('.goal-card[data-id]').forEach(el => {
+      if (state[el.dataset.id]) {
+        el.classList.add('done');
+        el.setAttribute('aria-checked', 'true');
+      }
+    });
+    if (state.__saved) document.getElementById('last-saved').textContent = 'Opgeslagen: ' + state.__saved;
+    updateProgress();
+  }
+
+  function saveState() {
+    const now = new Date();
+    state.__saved = now.toLocaleDateString('nl-NL') + ' ' + now.toLocaleTimeString('nl-NL', {hour:'2-digit',minute:'2-digit'});
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    document.getElementById('last-saved').textContent = 'Opgeslagen: ' + state.__saved;
+  }
+
+  function setItemState(id, done) {
+    state[id] = done;
+    const el = document.querySelector('[data-id="' + id + '"]');
+    if (el) {
+      el.classList.toggle('done', done);
+      el.setAttribute('aria-checked', done ? 'true' : 'false');
+    }
+  }
+
+  function toggleTask(el) {
+    if (syncing) return;
+    syncing = true;
+    const done = !el.classList.contains('done');
+    const id = el.dataset.id;
+    setItemState(id, done);
+
+    // Sync to linked goals
+    if (taskGoalMap[id]) {
+      taskGoalMap[id].forEach(goalId => setItemState(goalId, done));
+    }
+
+    saveState();
+    updateProgress();
+    updateKompas();
+    syncing = false;
+  }
+
+  function toggleGoal(el) {
+    if (syncing) return;
+    syncing = true;
+    const done = !el.classList.contains('done');
+    const id = el.dataset.id;
+    setItemState(id, done);
+
+    // Sync to linked tasks
+    if (goalTaskMap[id]) {
+      goalTaskMap[id].forEach(taskId => setItemState(taskId, done));
+    }
+
+    saveState();
+    updateProgress();
+    updateKompas();
+    syncing = false;
+  }
+
+  function updateProgress() {
+    // Count all unique items across all tabs
+    const allTasks = document.querySelectorAll('.task[data-id]');
+    const doneTasks = document.querySelectorAll('.task[data-id].done');
+    const allGoals = document.querySelectorAll('.goal-card[data-id]');
+    const doneGoals = document.querySelectorAll('.goal-card[data-id].done');
+
+    const totalItems = allTasks.length + allGoals.length;
+    const doneItems = doneTasks.length + doneGoals.length;
+    const pct = totalItems ? Math.round(doneItems / totalItems * 100) : 0;
+
+    document.getElementById('main-bar').style.width = pct + '%';
+    document.getElementById('pct-header').textContent = pct + '%';
+    document.getElementById('progress-label-text').textContent =
+      doneItems + ' van ' + totalItems + ' items afgevinkt (' +
+      doneTasks.length + ' taken, ' + doneGoals.length + ' doelen)';
+  }
+
+  function updateKompas() {
+    Object.entries(kompasMap).forEach(([kp, ids]) => {
+      if (!ids.length) return;
+      const done = ids.filter(id => state[id]).length;
+      const pct = Math.round(done / ids.length * 100);
+      const bar = document.getElementById('kbar-' + kp);
+      const label = document.getElementById('kpct-' + kp);
+      if (bar) bar.style.width = pct + '%';
+      if (label) label.textContent = pct + '%';
+    });
+  }
+
+  function resetAll() {
+    if (!confirm('Weet je zeker dat je alle vinkjes wilt verwijderen?')) return;
+    state = {};
+    localStorage.removeItem(STORAGE_KEY);
+    document.querySelectorAll('.done').forEach(el => {
+      el.classList.remove('done');
+      el.setAttribute('aria-checked', 'false');
+    });
+    document.getElementById('last-saved').textContent = '';
+    updateProgress();
+    updateKompas();
+  }
+
+  function exportData() {
+    const data = { version: 2, exported: new Date().toISOString(), state: state };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tk-planning-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data.state || typeof data.state !== 'object') {
+          alert('Ongeldig bestandsformaat.');
+          return;
+        }
+        // Clear current state
+        document.querySelectorAll('.done').forEach(el => {
+          el.classList.remove('done');
+          el.setAttribute('aria-checked', 'false');
+        });
+        state = data.state;
+        // Apply imported state
+        document.querySelectorAll('[data-id]').forEach(el => {
+          if (state[el.dataset.id]) {
+            el.classList.add('done');
+            el.setAttribute('aria-checked', 'true');
+          }
+        });
+        saveState();
+        updateProgress();
+        updateKompas();
+        alert('Voortgang geïmporteerd!');
+      } catch(err) {
+        alert('Fout bij importeren: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    document.getElementById('tab-' + id).classList.add('visible');
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+  }
+
+  function applyFilters() {
+    const fase = document.getElementById('filter-fase').value;
+    const kp = document.getElementById('filter-kp').value;
+    const status = document.getElementById('filter-status').value;
+
+    // Filter phases
+    document.querySelectorAll('#tab-fasering .phase').forEach(phase => {
+      if (fase === 'alle' || phase.dataset.phase === fase) {
+        phase.style.display = '';
+      } else {
+        phase.style.display = 'none';
+      }
+    });
+
+    // Filter tasks within visible phases
+    document.querySelectorAll('#tab-fasering .task[data-id]').forEach(task => {
+      let visible = true;
+
+      // Kompaspunt filter
+      if (kp !== 'alle') {
+        const taskKps = (task.dataset.kp || '').split(',');
+        if (!taskKps.includes(kp)) visible = false;
+      }
+
+      // Status filter
+      if (status === 'done' && !task.classList.contains('done')) visible = false;
+      if (status === 'open' && task.classList.contains('done')) visible = false;
+
+      task.classList.toggle('hidden', !visible);
+    });
+  }
+
+  function applyGoalFilters() {
+    const kp = document.getElementById('filter-kp-doelen').value;
+    document.querySelectorAll('.goal-card[data-id]').forEach(card => {
+      if (kp === 'alle' || card.dataset.kp === kp) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  }
+
+  // Initialize
+  buildSyncMaps();
+  buildKompasMaps();
+
+  // Event delegation for tasks
+  document.addEventListener('click', function(e) {
+    const task = e.target.closest('.task[data-id]');
+    if (task) { toggleTask(task); return; }
+    const goal = e.target.closest('.goal-card[data-id]');
+    if (goal) { toggleGoal(goal); return; }
+  });
+
+  // Keyboard support for tasks and goals
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const task = e.target.closest('.task[data-id]');
+      if (task) { e.preventDefault(); toggleTask(task); return; }
+      const goal = e.target.closest('.goal-card[data-id]');
+      if (goal) { e.preventDefault(); toggleGoal(goal); return; }
+    }
+  });
+
+  // Tab buttons
+  document.querySelectorAll('.tab[data-tab]').forEach(btn => {
+    btn.addEventListener('click', function() { showTab(this.dataset.tab, this); });
+  });
+
+  // Filter change events
+  document.getElementById('filter-fase').addEventListener('change', applyFilters);
+  document.getElementById('filter-kp').addEventListener('change', applyFilters);
+  document.getElementById('filter-status').addEventListener('change', applyFilters);
+  document.getElementById('filter-kp-doelen').addEventListener('change', applyGoalFilters);
+
+  // Bottom bar buttons
+  document.getElementById('btn-reset').addEventListener('click', resetAll);
+  document.getElementById('btn-export').addEventListener('click', exportData);
+  document.getElementById('btn-import').addEventListener('click', function() {
+    document.getElementById('import-input').click();
+  });
+  document.getElementById('import-input').addEventListener('change', function(e) {
+    if (e.target.files.length) importData(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  loadState();
+  updateKompas();
+</script>
+</body>
+</html>
